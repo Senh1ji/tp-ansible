@@ -1,0 +1,21 @@
+---
+- name: Déploiement Apache2 avec Hello World
+  hosts: webservers
+  become: yes
+  become_method: sudo
+  become_user: root
+  tags: apache2
+
+  roles:
+    - apache2
+
+# Déploiement Jenkins uniquement sur web1
+- name: Installation Jenkins
+  hosts: web1
+  become: yes
+  become_method: sudo
+  become_user: root
+  tags: jenkins
+
+  roles:
+    - jenkins

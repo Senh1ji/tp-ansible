@@ -1,0 +1,38 @@
+---
+- name: Installer fontconfig et Java 17
+  apt:
+    name:
+      - fontconfig
+      - openjdk-17-jre
+    state: present
+    update_cache: yes
+
+- name: Importer la clé GPG Jenkins depuis keyserver
+  shell: |
+    gpg --keyserver keyserver.ubuntu.com --recv-keys 7198F4B714ABFC68
+    gpg --export 7198F4B714ABFC68 | tee /usr/share/keyrings/jenkins-keyring.gpg > /dev/null
+  args:
+    creates: /usr/share/keyrings/jenkins-keyring.gpg
+
+- name: Ajouter le repo Jenkins
+  shell: |
+    echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.gpg] https://pkg.jenkins.io/debian-stable binary/" \
+    | tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+  args:
+    creates: /etc/apt/sources.list.d/jenkins.list
+
+- name: Mettre à jour le cache apt
+  apt:
+    update_cache: yes
+
+- name: Installer Jenkins
+  apt:
+    name: jenkins
+    state: present
+
+- name: Démarrer et activer Jenkins
+  service:
+    name: jenkins
+    state: started
+    enabled: yes
+  notify: Restart Jenkins
